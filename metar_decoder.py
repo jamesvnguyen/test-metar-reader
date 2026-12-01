@@ -287,6 +287,10 @@ def decode_metar(raw: str) -> DecodedMetar:
         report.temperature_c = sign_t * int(m["t"]) / 10
         report.dewpoint_c = sign_d * int(m["d"]) / 10
 
+    # AO1/AO2 in the remarks also mark an automated station.
+    if {"AO1", "AO2"} & set(remarks.split()):
+        report.automated = True
+
     report.summary = _build_summary(report)
     report.details = _build_details(report)
     return report
@@ -377,5 +381,5 @@ def _build_details(report: DecodedMetar) -> list[tuple[str, str]]:
 
     if report.altimeter:
         details.append(("Pressure", f"{report.altimeter['inhg']:.2f} inHg ({report.altimeter['hpa']} hPa)"))
-    details.append(("Station type", "Automated" if report.automated or "AO2" in report.remarks or "AO1" in report.remarks else "Staffed / not specified"))
+    details.append(("Station type", "Automated" if report.automated else "Staffed / not specified"))
     return details

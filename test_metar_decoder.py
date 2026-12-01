@@ -43,6 +43,14 @@ def test_international_metar():
     assert "Wind from the west-southwest at 12 mph" in r.summary
 
 
+def test_automated_station_flag():
+    assert decode_metar("KHIO 052253Z 00000KT 10SM CLR 27/11 A3005 RMK AO2").automated
+    assert decode_metar("KHIO 052253Z AUTO 00000KT 10SM CLR 27/11 A3005").automated
+    r = decode_metar("EGLL 011750Z 24010KT 9999 FEW030 12/08 Q1015 NOSIG")
+    assert not r.automated
+    assert dict(r.details)["Station type"] == "Staffed / not specified"
+
+
 def test_normalize_code():
     assert normalize_code(" sfo ") == "KSFO"
     assert normalize_code("egll") == "EGLL"
