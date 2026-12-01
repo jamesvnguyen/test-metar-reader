@@ -28,8 +28,8 @@ METAR Reader turns that into:
 ## Installation
 
 ```bash
-git clone https://github.com/jamesvnguyen/metar-reader.git
-cd metar-reader
+git clone https://github.com/jamesvnguyen/test-metar-reader.git
+cd test-metar-reader
 
 python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
@@ -46,6 +46,12 @@ python app.py
 ```
 
 Then open <http://127.0.0.1:8000>, type an airport code and press enter.
+
+To turn on Flask's debug mode (auto-reload and in-browser tracebacks) while developing:
+
+```bash
+FLASK_DEBUG=1 python app.py
+```
 
 > The app uses port 8000 because macOS AirPlay Receiver uses port 5000.
 

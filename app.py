@@ -13,6 +13,7 @@ Run locally with ``python app.py`` and open http://127.0.0.1:8000.
 
 from __future__ import annotations
 
+import os
 import re
 
 import requests
@@ -153,6 +154,7 @@ def api_metar(code: str):
 
 if __name__ == "__main__":
     # Port 5000 is taken by macOS AirPlay Receiver, which answers with HTTP 403.
-    # debug=True is for local development only. Use a production WSGI server
-    # such as gunicorn when deploying.
-    app.run(debug=True, port=8000)
+    # Debug mode is off unless FLASK_DEBUG=1 is set, because the debugger lets
+    # anyone who can reach the page run code. Use a production WSGI server such
+    # as gunicorn when deploying.
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=8000)
