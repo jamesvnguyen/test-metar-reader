@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>METAR Reader{% if report %} – {{ report.station }}{% endif %}</title>
+  <style>
+    :root {
+      --bg: #f4f6fa; --card: #ffffff; --text: #1d2433; --muted: #5d6679;
+      --accent: #2563eb; --border: #dde2ec; --error-bg: #fdecec; --error: #b42318;
+      --code-bg: #10141c; --code-text: #e6e9ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131a; --card: #181e28; --text: #e6e9ef; --muted: #9aa3b5;
+        --accent: #60a5fa; --border: #2a3242; --error-bg: #3a1a1a; --error: #f7a19a;
+        --code-bg: #0a0d12;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 48px 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.9rem; }
+    .tagline { margin: 0 0 24px; color: var(--muted); }
+    form { display: flex; gap: 8px; }
+    input {
+      flex: 1; min-width: 0; padding: 12px 14px; font-size: 1.1rem; text-transform: uppercase;
+      border: 1px solid var(--border); border-radius: 8px; background: var(--card); color: var(--text);
+    }
+    button {
+      padding: 12px 20px; font-size: 1rem; font-weight: 600; border: 0; border-radius: 8px;
+      background: var(--accent); color: #fff; cursor: pointer;
+    }
+    .card {
+      margin-top: 24px; padding: 24px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 12px;
+    }
+    .error { margin-top: 24px; padding: 14px 16px; border-radius: 8px; background: var(--error-bg); color: var(--error); }
+    .station { margin: 0; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .summary { margin: 6px 0 20px; font-size: 1.35rem; font-weight: 600; line-height: 1.4; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0; }
+    dt { color: var(--muted); }
+    dd { margin: 0; }
+    details { margin-top: 20px; }
+    summary { cursor: pointer; color: var(--muted); }
+    code {
+      display: block; margin-top: 8px; padding: 12px; border-radius: 8px; overflow-x: auto;
+      background: var(--code-bg); color: var(--code-text); font-size: .9rem; white-space: pre-wrap; word-break: break-word;
+    }
+    .note { margin-top: 24px; font-size: .85rem; color: var(--muted); }
+    @media (max-width: 480px) { dl { grid-template-columns: 1fr; gap: 2px; } dd { margin-bottom: 8px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>METAR Reader</h1>
+  <p class="tagline">Type an airport code to get the current weather in plain English.</p>
+
+  <form method="get" action="/">
+    <input name="code" value="{{ code }}" placeholder="e.g. KHIO, KSFO, EGLL" maxlength="4"
+           autocomplete="off" autofocus required aria-label="Airport code">
+    <button type="submit">Get weather</button>
+  </form>
+
+  {% if error %}
+    <div class="error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  {% if report %}
+    <section class="card">
+      <p class="station">{{ report.station }}{% if report.report_type == "SPECI" %} · special report{% endif %}</p>
+      <p class="summary">{{ report.summary }}</p>
+      <dl>
+        {% for label, value in report.details %}
+          <dt>{{ label }}</dt><dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+      <details>
+        <summary>Show raw METAR</summary>
+        <code>{{ report.raw }}</code>
+      </details>
+    </section>
+  {% endif %}
+
+  <p class="note">Data from aviationweather.gov. Not for flight planning — always check official sources.</p>
+</main>
+</body>
+</html>
