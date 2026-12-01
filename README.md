@@ -1,6 +1,7 @@
 # METAR Reader
 
-A small Flask web app that turns airport weather reports (METARs) into plain English.
+
+A small Flask web app that turns airport weather reports (METARs) into plain English. This was a test to leverage Claude Code
 
 Pilots and weather services use METARs, but they are hard to read:
 
@@ -53,7 +54,6 @@ To turn on Flask's debug mode (auto-reload and in-browser tracebacks) while deve
 FLASK_DEBUG=1 python app.py
 ```
 
-> The app uses port 8000 because macOS AirPlay Receiver uses port 5000.
 
 ### JSON API
 
