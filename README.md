@@ -87,11 +87,43 @@ Errors such as a bad code, an unknown airport or the weather service being down 
 
 ## Running the tests
 
-The tests use sample METARs and a mocked weather service, so they run offline.
+The project uses [pytest](https://docs.pytest.org/). It's in `requirements.txt`, so it's already installed if you followed the steps above.
 
 ```bash
-python -m pytest
+python -m pytest               # run all tests
+python -m pytest -v            # list each test by name
+python -m pytest test_app.py   # run one file
+python -m pytest -k fog        # run tests whose name contains "fog"
 ```
+
+The tests never call the real weather service. They replace `requests.get` with a fake that returns mock METAR readings, so they run offline in well under a second and give the same result every time. Faking only the network call means the app's real code still runs: cleaning up the airport code, picking the newest report, and handling errors.
+
+### What's tested
+
+**`test_app.py`** covers the Flask app:
+
+| Area | What's checked |
+|---|---|
+| Airport codes | Lowercase and padded input, `SFO` → `KSFO`, codes with digits, and invalid input |
+| Fetching reports | Sends the right code and timeout, picks the newest of several reports, unknown airport (empty 204 response), network errors, HTTP 404/500/503 |
+| Decoding mock METARs | Clear skies, rain with gusts, freezing fog below 0°C, and a metric UK report, each checked against its exact plain-English summary |
+| Web page (`/`) | Empty form, full report, error box, and user input is escaped so HTML can't be injected |
+| JSON API (`/api/metar/<code>`) | All decoded fields, metric pressure conversion, and 400 errors with a message |
+
+**`test_metar_decoder.py`** covers the decoder: precise temperatures from remarks, cloud layers, fractional visibility, gusts, variable wind, thunderstorms, international reports and automated stations.
+
+### Adding a test case
+
+To test a new kind of weather, add a mock METAR and the summary you expect to `test_lookup_interprets_mock_metars` in `test_app.py`:
+
+```python
+(
+    "METAR KBOS 011754Z 05012KT 2SM SN OVC015 M01/M03 A3002",
+    "Overcast with snow, 30°F (-1°C). Wind from the northeast at 14 mph. Visibility 2 miles.",
+),
+```
+
+Work out the expected summary from the METAR yourself instead of copying the app's output. Otherwise the test only confirms what the code already does, not that it's right.
 
 ## Project structure
 
@@ -100,7 +132,8 @@ python -m pytest
 ├── app.py                  # Flask routes, input checks and the weather-service call
 ├── metar_decoder.py        # Parses raw METARs and builds the plain-English text
 ├── templates/index.html    # Web page
-├── test_metar_decoder.py   # pytest tests
+├── test_app.py            # Tests for the Flask app (mocked weather service)
+├── test_metar_decoder.py   # Tests for the METAR decoder
 ├── requirements.txt
 └── LICENSE
 ```
