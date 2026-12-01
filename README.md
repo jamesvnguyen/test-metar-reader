@@ -28,7 +28,7 @@ METAR Reader turns that into:
 ## Installation
 
 ```bash
-git clone https://github.com/<your-username>/metar-reader.git
+git clone https://github.com/jamesvnguyen/metar-reader.git
 cd metar-reader
 
 python3 -m venv .venv
