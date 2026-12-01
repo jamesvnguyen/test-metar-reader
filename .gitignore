@@ -3,3 +3,11 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Secrets
+.env
+.env.*
+secrets/
